@@ -1,31 +1,36 @@
 import express from "express";
 import mongoose from "mongoose";
 import dotenv from "dotenv";
-import authRoute from "./routes/authRoute.js";
-import userRoutes from "./routes/UserRoutes.js";
+import helmet from "helmet";
+import cors from "cors";
+
+import adminRoutes from "./routes/adminRoute.js";
+import productRoutes from "./routes/productRoute.js";
 
 dotenv.config();
-
+ 
 const PORT = process.env.PORT || 5001;
 
-const app = express();
+const app=express();
+
+app.use(helmet());
+app.use(cors({
+    origin: process.env.CLIENT_URL || "http://localhost:5173"
+}));
 
 app.use(express.json());
-
-mongoose.set("sanitizeFilter", true);
-
-app.use("/api/auth", authRoute);
-app.use("/api/users", userRoutes);
+app.use("/api/admins", adminRoutes);
+app.use("/api/products", productRoutes);
 
 app.get("/health", (_req, res) => {
-  res.status(200).json({ status: "ok" });
+    res.status(200).json({ status: "ok" });
 });
 
-app.use((error, _req, res, _next) => {
-  console.error(error);
-  res.status(error.status || 500).json({
-    message: error.message || "Internal server error"
-  });
+app.use((err, _req, res, _next) => {
+    console.error(err);
+    res.status(err.status || 500).json({
+        message: err.message || "Internal server error"
+    });
 });
 
 const startServer= async () =>{
@@ -56,5 +61,3 @@ const startServer= async () =>{
 };
 
 startServer();
-
-export default app;
